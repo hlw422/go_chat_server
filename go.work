@@ -5,4 +5,5 @@ use (
 	./user-service
 	./friend-service
 	./chat-service
+	./message-service
 )

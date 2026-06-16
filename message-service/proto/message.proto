@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package message;
+
+option go_package = "github.com/yourusername/chatserver/message-service/proto";
+
+service MessageService {
+  rpc SendMessage(SendMessageRequest) returns (MessageResponse);
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  rpc DeleteMessage(DeleteMessageRequest) returns (EmptyResponse);
+  rpc UpdateMessageStatus(UpdateMessageStatusRequest) returns (MessageResponse);
+}
+
+message SendMessageRequest {
+  string conversation_id = 1;
+  string sender_id = 2;
+  string type = 3; // text/image/file/audio/video
+  string content = 4;
+  string media_url = 5;
+}
+
+message GetMessagesRequest {
+  string conversation_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+  string before_id = 4; // for pagination
+}
+
+message GetMessagesResponse {
+  repeated Message messages = 1;
+  int32 total = 2;
+  bool has_more = 3;
+}
+
+message DeleteMessageRequest {
+  string message_id = 1;
+  string user_id = 2;
+}
+
+message UpdateMessageStatusRequest {
+  string message_id = 1;
+  string status = 2; // delivered/read
+}
+
+message MessageResponse {
+  Message message = 1;
+}
+
+message Message {
+  string id = 1;
+  string conversation_id = 2;
+  string sender_id = 3;
+  string type = 4;
+  string content = 5;
+  string media_url = 6;
+  string status = 7;
+  int64 created_at = 8;
+}
+
+message EmptyResponse {}
