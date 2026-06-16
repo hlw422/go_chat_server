@@ -11,10 +11,10 @@ import (
 )
 
 type MessageService struct {
-	repo *repository.MessageRepository
+	repo repository.MessageRepositoryInterface
 }
 
-func NewMessageService(repo *repository.MessageRepository) *MessageService {
+func NewMessageService(repo repository.MessageRepositoryInterface) *MessageService {
 	return &MessageService{repo: repo}
 }
 

@@ -13,11 +13,11 @@ import (
 )
 
 type UserService struct {
-	repo       *repository.UserRepository
+	repo       repository.UserRepositoryInterface
 	jwtManager *auth.JWTManager
 }
 
-func NewUserService(repo *repository.UserRepository, jwtManager *auth.JWTManager) *UserService {
+func NewUserService(repo repository.UserRepositoryInterface, jwtManager *auth.JWTManager) *UserService {
 	return &UserService{
 		repo:       repo,
 		jwtManager: jwtManager,
