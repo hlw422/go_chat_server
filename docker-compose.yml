@@ -1,24 +1,51 @@
-version: "3.9"
+version: '3.8'
 
 services:
-  postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: chatserver
+  mongodb:
+    image: mongo:7
+    container_name: chatserver-mongodb
     ports:
-      - "5432:5432"
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: chatserver
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mongodb_data:/data/db
+    networks:
+      - chatserver-network
 
   redis:
     image: redis:7-alpine
+    container_name: chatserver-redis
     ports:
       - "6379:6379"
+    command: redis-server --appendonly yes
     volumes:
       - redis_data:/data
+    networks:
+      - chatserver-network
+
+  minio:
+    image: minio/minio
+    container_name: chatserver-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - chatserver-network
 
 volumes:
-  postgres_data:
+  mongodb_data:
   redis_data:
+  minio_data:
+
+networks:
+  chatserver-network:
+    driver: bridge
