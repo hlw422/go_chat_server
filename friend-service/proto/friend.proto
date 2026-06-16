@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package friend;
+
+option go_package = "github.com/yourusername/chatserver/friend-service/proto";
+
+service FriendService {
+  rpc SendRequest(SendRequestRequest) returns (FriendResponse);
+  rpc AcceptRequest(AcceptRequestRequest) returns (FriendResponse);
+  rpc RejectRequest(RejectRequestRequest) returns (EmptyResponse);
+  rpc RemoveFriend(RemoveFriendRequest) returns (EmptyResponse);
+  rpc GetFriends(GetFriendsRequest) returns (GetFriendsResponse);
+  rpc GetPendingRequests(GetPendingRequestsRequest) returns (GetPendingRequestsResponse);
+}
+
+message SendRequestRequest {
+  string user_id = 1;
+  string friend_id = 2;
+}
+
+message AcceptRequestRequest {
+  string user_id = 1;
+  string request_id = 2;
+}
+
+message RejectRequestRequest {
+  string user_id = 1;
+  string request_id = 2;
+}
+
+message RemoveFriendRequest {
+  string user_id = 1;
+  string friend_id = 2;
+}
+
+message GetFriendsRequest {
+  string user_id = 1;
+}
+
+message GetFriendsResponse {
+  repeated Friend friends = 1;
+}
+
+message GetPendingRequestsRequest {
+  string user_id = 1;
+}
+
+message GetPendingRequestsResponse {
+  repeated FriendRequest requests = 1;
+}
+
+message FriendResponse {
+  FriendRequest request = 1;
+}
+
+message FriendRequest {
+  string id = 1;
+  string user_id = 2;
+  string friend_id = 3;
+  string status = 4;
+  int64 created_at = 5;
+}
+
+message Friend {
+  string id = 1;
+  string user_id = 2;
+  string friend_id = 3;
+  int64 created_at = 4;
+}
+
+message EmptyResponse {}
