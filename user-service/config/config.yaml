@@ -1,0 +1,16 @@
+server:
+  port: 50051
+  host: "0.0.0.0"
+
+database:
+  uri: "mongodb://admin:password@localhost:27017"
+  database: "chatserver"
+
+redis:
+  addr: "localhost:6379"
+  password: ""
+  db: 0
+
+jwt:
+  secret: "your-secret-key-change-in-production"
+  expiration: 24
