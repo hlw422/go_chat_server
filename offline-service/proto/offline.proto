@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package offline;
+
+option go_package = "github.com/yourusername/chatserver/offline-service/proto";
+
+service OfflineService {
+  rpc StoreOfflineMessage(StoreOfflineMessageRequest) returns (EmptyResponse);
+  rpc GetOfflineMessages(GetOfflineMessagesRequest) returns (GetOfflineMessagesResponse);
+  rpc MarkAsDelivered(MarkAsDeliveredRequest) returns (EmptyResponse);
+  rpc DeleteOldMessages(DeleteOldMessagesRequest) returns (EmptyResponse);
+}
+
+message StoreOfflineMessageRequest {
+  string user_id = 1;
+  string message_id = 2;
+  string conversation_id = 3;
+}
+
+message GetOfflineMessagesRequest {
+  string user_id = 1;
+  int32 limit = 2;
+}
+
+message GetOfflineMessagesResponse {
+  repeated OfflineMessage messages = 1;
+  int32 total = 2;
+}
+
+message MarkAsDeliveredRequest {
+  string user_id = 1;
+  repeated string message_ids = 2;
+}
+
+message DeleteOldMessagesRequest {
+  int32 days_old = 1;
+}
+
+message OfflineMessage {
+  string id = 1;
+  string user_id = 2;
+  string message_id = 3;
+  string conversation_id = 4;
+  bool delivered = 5;
+  int64 created_at = 6;
+}
+
+message EmptyResponse {}

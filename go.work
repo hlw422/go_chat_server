@@ -6,4 +6,5 @@ use (
 	./friend-service
 	./chat-service
 	./message-service
+	./offline-service
 )
