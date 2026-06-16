@@ -41,6 +41,115 @@ services:
     networks:
       - chatserver-network
 
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: chatserver-api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - chatserver-network
+
+  user-service:
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    container_name: chatserver-user-service
+    ports:
+      - "50051:50051"
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - chatserver-network
+
+  friend-service:
+    build:
+      context: .
+      dockerfile: friend-service/Dockerfile
+    container_name: chatserver-friend-service
+    ports:
+      - "50052:50052"
+    depends_on:
+      - mongodb
+    networks:
+      - chatserver-network
+
+  chat-service:
+    build:
+      context: .
+      dockerfile: chat-service/Dockerfile
+    container_name: chatserver-chat-service
+    ports:
+      - "50053:50053"
+    depends_on:
+      - mongodb
+    networks:
+      - chatserver-network
+
+  message-service:
+    build:
+      context: .
+      dockerfile: message-service/Dockerfile
+    container_name: chatserver-message-service
+    ports:
+      - "50054:50054"
+    depends_on:
+      - mongodb
+    networks:
+      - chatserver-network
+
+  offline-service:
+    build:
+      context: .
+      dockerfile: offline-service/Dockerfile
+    container_name: chatserver-offline-service
+    ports:
+      - "50055:50055"
+    depends_on:
+      - mongodb
+    networks:
+      - chatserver-network
+
+  media-service:
+    build:
+      context: .
+      dockerfile: media-service/Dockerfile
+    container_name: chatserver-media-service
+    ports:
+      - "50056:50056"
+    depends_on:
+      - mongodb
+      - minio
+    networks:
+      - chatserver-network
+
+  call-service:
+    build:
+      context: .
+      dockerfile: call-service/Dockerfile
+    container_name: chatserver-call-service
+    ports:
+      - "50058:50058"
+    networks:
+      - chatserver-network
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
+    container_name: chatserver-notification-service
+    ports:
+      - "50057:50057"
+    depends_on:
+      - mongodb
+    networks:
+      - chatserver-network
+
 volumes:
   mongodb_data:
   redis_data:
