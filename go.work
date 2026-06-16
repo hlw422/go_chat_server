@@ -9,4 +9,5 @@ use (
 	./offline-service
 	./media-service
 	./notification-service
+	./call-service
 )

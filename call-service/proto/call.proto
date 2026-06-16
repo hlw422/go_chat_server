@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package call;
+
+option go_package = "github.com/yourusername/chatserver/call-service/proto";
+
+service CallService {
+  rpc InitiateCall(InitiateCallRequest) returns (CallResponse);
+  rpc AcceptCall(AcceptCallRequest) returns (CallResponse);
+  rpc RejectCall(RejectCallRequest) returns (CallResponse);
+  rpc EndCall(EndCallRequest) returns (CallResponse);
+  rpc GetActiveCall(GetActiveCallRequest) returns (CallResponse);
+  rpc HandleSignal(SignalRequest) returns (SignalResponse);
+}
+
+message InitiateCallRequest {
+  string caller_id = 1;
+  string callee_id = 2;
+  string type = 3; // audio/video
+}
+
+message AcceptCallRequest {
+  string call_id = 1;
+  string user_id = 2;
+}
+
+message RejectCallRequest {
+  string call_id = 1;
+  string user_id = 2;
+}
+
+message EndCallRequest {
+  string call_id = 1;
+  string user_id = 2;
+}
+
+message GetActiveCallRequest {
+  string user_id = 1;
+}
+
+message SignalRequest {
+  string call_id = 1;
+  string from_user_id = 2;
+  string to_user_id = 3;
+  string type = 4; // offer/answer/ice-candidate
+  string data = 5; // SDP or ICE candidate data
+}
+
+message SignalResponse {
+  bool success = 1;
+}
+
+message CallResponse {
+  Call call = 1;
+}
+
+message Call {
+  string id = 1;
+  string caller_id = 2;
+  string callee_id = 3;
+  string type = 4;
+  string status = 5; // ringing/active/ended/rejected
+  int64 started_at = 6;
+  int64 ended_at = 7;
+  int64 duration = 8; // seconds
+}
