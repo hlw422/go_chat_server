@@ -1,0 +1,1554 @@
+openapi: 3.0.3
+info:
+  title: Chat Server API
+  description: Go微服务聊天系统API文档
+  version: 1.0.0
+  contact:
+    name: Chat Server Team
+
+servers:
+  - url: http://localhost:8080
+    description: API Gateway
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Users
+    description: 用户服务
+  - name: Friends
+    description: 好友服务
+  - name: Conversations
+    description: 会话服务
+  - name: Messages
+    description: 消息服务
+  - name: Media
+    description: 媒体服务
+  - name: Calls
+    description: 通话服务
+  - name: Notifications
+    description: 通知服务
+  - name: SSE
+    description: Server-Sent Events实时推送
+
+paths:
+  # ==================== 用户服务 ====================
+  /api/v1/users/register:
+    post:
+      tags: [Users]
+      summary: 用户注册
+      description: 创建新用户账号
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, password]
+              properties:
+                username:
+                  type: string
+                  description: 用户名
+                  example: "john_doe"
+                email:
+                  type: string
+                  format: email
+                  description: 邮箱地址
+                  example: "john@example.com"
+                password:
+                  type: string
+                  format: password
+                  description: 密码
+                  example: "securePassword123"
+      responses:
+        '200':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/users/login:
+    post:
+      tags: [Users]
+      summary: 用户登录
+      description: 使用邮箱和密码登录，返回JWT token
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: 邮箱地址
+                  example: "john@example.com"
+                password:
+                  type: string
+                  format: password
+                  description: 密码
+                  example: "securePassword123"
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/users/profile:
+    get:
+      tags: [Users]
+      summary: 获取用户资料
+      description: 获取当前登录用户的资料信息
+      operationId: getProfile
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags: [Users]
+      summary: 更新用户资料
+      description: 更新当前登录用户的资料信息
+      operationId: updateProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: 新用户名
+                  example: "john_updated"
+                avatar_url:
+                  type: string
+                  description: 头像URL
+                  example: "https://example.com/avatar.jpg"
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/users/search:
+    get:
+      tags: [Users]
+      summary: 搜索用户
+      description: 根据关键词搜索用户
+      operationId: searchUsers
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          description: 搜索关键词
+          example: "john"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+          description: 返回数量限制
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 分页偏移量
+      responses:
+        '200':
+          description: 搜索成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchUsersResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  # ==================== 好友服务 ====================
+  /api/v1/friends:
+    get:
+      tags: [Friends]
+      summary: 获取好友列表
+      description: 获取当前用户的所有好友
+      operationId: getFriends
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetFriendsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/friends/request:
+    post:
+      tags: [Friends]
+      summary: 发送好友请求
+      description: 向指定用户发送好友请求
+      operationId: sendFriendRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [friend_id]
+              properties:
+                friend_id:
+                  type: string
+                  description: 目标用户ID
+                  example: "507f1f77bcf86cd799439011"
+      responses:
+        '200':
+          description: 请求发送成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FriendResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/friends/accept:
+    post:
+      tags: [Friends]
+      summary: 接受好友请求
+      description: 接受指定的好友请求
+      operationId: acceptFriendRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request_id]
+              properties:
+                request_id:
+                  type: string
+                  description: 好友请求ID
+                  example: "507f1f77bcf86cd799439012"
+      responses:
+        '200':
+          description: 接受成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FriendResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/friends/reject:
+    post:
+      tags: [Friends]
+      summary: 拒绝好友请求
+      description: 拒绝指定的好友请求
+      operationId: rejectFriendRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request_id]
+              properties:
+                request_id:
+                  type: string
+                  description: 好友请求ID
+                  example: "507f1f77bcf86cd799439012"
+      responses:
+        '200':
+          description: 拒绝成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/friends/requests:
+    get:
+      tags: [Friends]
+      summary: 获取好友请求列表
+      description: 获取当前用户收到的待处理好友请求
+      operationId: getFriendRequests
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetPendingRequestsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/friends/{id}:
+    delete:
+      tags: [Friends]
+      summary: 删除好友
+      description: 删除指定的好友关系
+      operationId: removeFriend
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 好友关系ID
+          example: "507f1f77bcf86cd799439011"
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  # ==================== 会话服务 ====================
+  /api/v1/conversations:
+    get:
+      tags: [Conversations]
+      summary: 获取会话列表
+      description: 获取当前用户参与的所有会话
+      operationId: listConversations
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+          description: 返回数量限制
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 分页偏移量
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListConversationsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Conversations]
+      summary: 创建会话
+      description: 创建新的单聊或群聊会话
+      operationId: createConversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, participant_ids]
+              properties:
+                type:
+                  type: string
+                  enum: [single, group]
+                  description: 会话类型
+                  example: "single"
+                participant_ids:
+                  type: array
+                  items:
+                    type: string
+                  description: 参与者用户ID列表
+                  example: ["507f1f77bcf86cd799439011"]
+                group_name:
+                  type: string
+                  description: 群聊名称（仅群聊需要）
+                  example: "My Group"
+                group_avatar:
+                  type: string
+                  description: 群聊头像URL（仅群聊需要）
+                  example: "https://example.com/group.jpg"
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/conversations/{id}:
+    get:
+      tags: [Conversations]
+      summary: 获取会话详情
+      description: 获取指定会话的详细信息
+      operationId: getConversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话ID
+          example: "507f1f77bcf86cd799439011"
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Conversations]
+      summary: 删除会话
+      description: 删除指定的会话
+      operationId: deleteConversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话ID
+          example: "507f1f77bcf86cd799439011"
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/conversations/{id}/participants:
+    post:
+      tags: [Conversations]
+      summary: 添加群成员
+      description: 向群聊中添加新的参与者
+      operationId: addParticipant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话ID
+          example: "507f1f77bcf86cd799439011"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participant_id]
+              properties:
+                participant_id:
+                  type: string
+                  description: 要添加的用户ID
+                  example: "507f1f77bcf86cd799439012"
+      responses:
+        '200':
+          description: 添加成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/conversations/{id}/participants/{uid}:
+    delete:
+      tags: [Conversations]
+      summary: 移除群成员
+      description: 从群聊中移除指定参与者
+      operationId: removeParticipant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话ID
+          example: "507f1f77bcf86cd799439011"
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 要移除的用户ID
+          example: "507f1f77bcf86cd799439012"
+      responses:
+        '200':
+          description: 移除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  # ==================== 消息服务 ====================
+  /api/v1/conversations/{id}/messages:
+    get:
+      tags: [Messages]
+      summary: 获取消息历史
+      description: 获取指定会话的消息历史记录
+      operationId: getMessages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话ID
+          example: "507f1f77bcf86cd799439011"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+          description: 返回数量限制
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 分页偏移量
+        - name: before_id
+          in: query
+          schema:
+            type: string
+          description: 游标分页 - 获取此ID之前的消息
+          example: "507f1f77bcf86cd799439015"
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetMessagesResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Messages]
+      summary: 发送消息
+      description: 向指定会话发送消息
+      operationId: sendMessage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话ID
+          example: "507f1f77bcf86cd799439011"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type:
+                  type: string
+                  enum: [text, image, file, audio, video]
+                  description: 消息类型
+                  example: "text"
+                content:
+                  type: string
+                  description: 消息内容（文本消息使用）
+                  example: "Hello, world!"
+                media_url:
+                  type: string
+                  description: 媒体文件URL（媒体消息使用）
+                  example: "https://example.com/image.jpg"
+      responses:
+        '200':
+          description: 发送成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/messages/{id}:
+    delete:
+      tags: [Messages]
+      summary: 删除消息
+      description: 删除指定的消息
+      operationId: deleteMessage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 消息ID
+          example: "507f1f77bcf86cd799439015"
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/messages/{id}/status:
+    put:
+      tags: [Messages]
+      summary: 更新消息状态
+      description: 更新消息的投递/已读状态
+      operationId: updateMessageStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 消息ID
+          example: "507f1f77bcf86cd799439015"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [sent, delivered, read]
+                  description: 消息状态
+                  example: "read"
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  # ==================== 媒体服务 ====================
+  /api/v1/media/upload:
+    post:
+      tags: [Media]
+      summary: 上传文件
+      description: 上传媒体文件（图片、音频、视频等）
+      operationId: uploadMedia
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要上传的文件
+      responses:
+        '200':
+          description: 上传成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/media/{id}:
+    get:
+      tags: [Media]
+      summary: 获取文件
+      description: 获取指定媒体文件的信息
+      operationId: getMedia
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 媒体文件ID
+          example: "507f1f77bcf86cd799439020"
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Media]
+      summary: 删除文件
+      description: 删除指定的媒体文件
+      operationId: deleteMedia
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 媒体文件ID
+          example: "507f1f77bcf86cd799439020"
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  # ==================== 通话服务 ====================
+  /api/v1/calls/initiate:
+    post:
+      tags: [Calls]
+      summary: 发起通话
+      description: 向指定用户发起音视频通话
+      operationId: initiateCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [callee_id, type]
+              properties:
+                callee_id:
+                  type: string
+                  description: 被叫用户ID
+                  example: "507f1f77bcf86cd799439011"
+                type:
+                  type: string
+                  enum: [audio, video]
+                  description: 通话类型
+                  example: "video"
+      responses:
+        '200':
+          description: 通话发起成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/calls/accept:
+    post:
+      tags: [Calls]
+      summary: 接听通话
+      description: 接听来电
+      operationId: acceptCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [call_id]
+              properties:
+                call_id:
+                  type: string
+                  description: 通话ID
+                  example: "507f1f77bcf86cd799439025"
+      responses:
+        '200':
+          description: 接听成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/calls/reject:
+    post:
+      tags: [Calls]
+      summary: 拒绝通话
+      description: 拒绝来电
+      operationId: rejectCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [call_id]
+              properties:
+                call_id:
+                  type: string
+                  description: 通话ID
+                  example: "507f1f77bcf86cd799439025"
+      responses:
+        '200':
+          description: 拒绝成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/calls/end:
+    post:
+      tags: [Calls]
+      summary: 结束通话
+      description: 结束正在进行的通话
+      operationId: endCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [call_id]
+              properties:
+                call_id:
+                  type: string
+                  description: 通话ID
+                  example: "507f1f77bcf86cd799439025"
+      responses:
+        '200':
+          description: 通话结束
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  # ==================== 通知服务 ====================
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      summary: 获取通知列表
+      description: 获取当前用户的通知列表
+      operationId: getNotifications
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+          description: 返回数量限制
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 分页偏移量
+        - name: unread_only
+          in: query
+          schema:
+            type: boolean
+            default: false
+          description: 是否只返回未读通知
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetNotificationsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/notifications/unread/count:
+    get:
+      tags: [Notifications]
+      summary: 获取未读通知数量
+      description: 获取当前用户的未读通知数量
+      operationId: getUnreadCount
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadCountResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      summary: 标记通知已读
+      description: 将指定通知标记为已读
+      operationId: markAsRead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 通知ID
+          example: "507f1f77bcf86cd799439030"
+      responses:
+        '200':
+          description: 标记成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: 全部标记已读
+      description: 将所有通知标记为已读
+      operationId: markAllAsRead
+      responses:
+        '200':
+          description: 标记成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  # ==================== SSE ====================
+  /api/v1/sse/connect:
+    get:
+      tags: [SSE]
+      summary: 建立SSE连接
+      description: |
+        建立Server-Sent Events连接，用于实时接收事件推送。
+        
+        **事件类型:**
+        - `message` - 新消息
+        - `typing` - 正在输入
+        - `status` - 用户状态变更
+        - `call` - 通话相关事件
+        - `notification` - 新通知
+        - `friend_request` - 好友请求
+      operationId: sseConnect
+      responses:
+        '200':
+          description: SSE连接建立成功
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: |
+                  SSE事件流格式:
+                  ```
+                  event: message
+                  data: {"id":"...","conversation_id":"...","sender_id":"...","type":"text","content":"Hello","created_at":1234567890}
+                  
+                  event: typing
+                  data: {"user_id":"...","conversation_id":"..."}
+                  
+                  event: notification
+                  data: {"id":"...","type":"...","title":"...","body":"..."}
+                  ```
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT认证token，通过登录接口获取
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 用户ID (MongoDB ObjectID)
+          example: "507f1f77bcf86cd799439011"
+        username:
+          type: string
+          description: 用户名
+          example: "john_doe"
+        email:
+          type: string
+          format: email
+          description: 邮箱地址
+          example: "john@example.com"
+        avatar_url:
+          type: string
+          description: 头像URL
+          example: "https://example.com/avatar.jpg"
+        status:
+          type: string
+          description: 在线状态
+          example: "online"
+        last_seen:
+          type: integer
+          format: int64
+          description: 最后在线时间 (Unix时间戳)
+          example: 1234567890
+        created_at:
+          type: integer
+          format: int64
+          description: 创建时间 (Unix时间戳)
+          example: 1234567890
+
+    UserResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: JWT认证token
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        user:
+          $ref: '#/components/schemas/User'
+
+    SearchUsersResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        total:
+          type: integer
+          description: 总数量
+          example: 42
+
+    FriendRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 好友请求ID
+          example: "507f1f77bcf86cd799439012"
+        user_id:
+          type: string
+          description: 发送者用户ID
+          example: "507f1f77bcf86cd799439011"
+        friend_id:
+          type: string
+          description: 接收者用户ID
+          example: "507f1f77bcf86cd799439013"
+        status:
+          type: string
+          enum: [pending, accepted, rejected]
+          description: 请求状态
+          example: "pending"
+        created_at:
+          type: integer
+          format: int64
+          description: 创建时间 (Unix时间戳)
+          example: 1234567890
+
+    Friend:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 好友关系ID
+          example: "507f1f77bcf86cd799439014"
+        user_id:
+          type: string
+          description: 用户ID
+          example: "507f1f77bcf86cd799439011"
+        friend_id:
+          type: string
+          description: 好友用户ID
+          example: "507f1f77bcf86cd799439013"
+        created_at:
+          type: integer
+          format: int64
+          description: 创建时间 (Unix时间戳)
+          example: 1234567890
+
+    FriendResponse:
+      type: object
+      properties:
+        request:
+          $ref: '#/components/schemas/FriendRequest'
+
+    GetFriendsResponse:
+      type: object
+      properties:
+        friends:
+          type: array
+          items:
+            $ref: '#/components/schemas/Friend'
+
+    GetPendingRequestsResponse:
+      type: object
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/FriendRequest'
+
+    MessagePreview:
+      type: object
+      properties:
+        content:
+          type: string
+          description: 消息内容预览
+          example: "Hello!"
+        sender_id:
+          type: string
+          description: 发送者ID
+          example: "507f1f77bcf86cd799439011"
+        timestamp:
+          type: integer
+          format: int64
+          description: 时间戳
+          example: 1234567890
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 会话ID
+          example: "507f1f77bcf86cd799439011"
+        type:
+          type: string
+          enum: [single, group]
+          description: 会话类型
+          example: "single"
+        participant_ids:
+          type: array
+          items:
+            type: string
+          description: 参与者用户ID列表
+          example: ["507f1f77bcf86cd799439011", "507f1f77bcf86cd799439012"]
+        group_name:
+          type: string
+          description: 群聊名称（仅群聊）
+          example: "My Group"
+        group_avatar:
+          type: string
+          description: 群聊头像URL（仅群聊）
+          example: "https://example.com/group.jpg"
+        last_message:
+          oneOf:
+            - $ref: '#/components/schemas/MessagePreview'
+            - type: "null"
+          description: 最后一条消息预览
+        created_at:
+          type: integer
+          format: int64
+          description: 创建时间 (Unix时间戳)
+          example: 1234567890
+
+    ConversationResponse:
+      type: object
+      properties:
+        conversation:
+          $ref: '#/components/schemas/Conversation'
+
+    ListConversationsResponse:
+      type: object
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conversation'
+        total:
+          type: integer
+          description: 总数量
+          example: 10
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 消息ID
+          example: "507f1f77bcf86cd799439015"
+        conversation_id:
+          type: string
+          description: 会话ID
+          example: "507f1f77bcf86cd799439011"
+        sender_id:
+          type: string
+          description: 发送者ID
+          example: "507f1f77bcf86cd799439012"
+        type:
+          type: string
+          enum: [text, image, file, audio, video]
+          description: 消息类型
+          example: "text"
+        content:
+          type: string
+          description: 消息内容
+          example: "Hello, world!"
+        media_url:
+          type: string
+          description: 媒体文件URL
+          example: "https://example.com/image.jpg"
+        status:
+          type: string
+          enum: [sent, delivered, read]
+          description: 消息状态
+          example: "sent"
+        created_at:
+          type: integer
+          format: int64
+          description: 创建时间 (Unix时间戳)
+          example: 1234567890
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: 操作结果消息
+          example: "operation successful"
+
+    GetMessagesResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        total:
+          type: integer
+          description: 总数量
+          example: 100
+        has_more:
+          type: boolean
+          description: 是否还有更多消息
+          example: true
+
+    Media:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 媒体文件ID
+          example: "507f1f77bcf86cd799439020"
+        user_id:
+          type: string
+          description: 上传者ID
+          example: "507f1f77bcf86cd799439011"
+        filename:
+          type: string
+          description: 文件名
+          example: "photo.jpg"
+        content_type:
+          type: string
+          description: 文件MIME类型
+          example: "image/jpeg"
+        url:
+          type: string
+          description: 文件访问URL
+          example: "https://minio.example.com/bucket/photo.jpg"
+        size:
+          type: integer
+          format: int64
+          description: 文件大小（字节）
+          example: 1024000
+        created_at:
+          type: integer
+          format: int64
+          description: 创建时间 (Unix时间戳)
+          example: 1234567890
+
+    MediaResponse:
+      type: object
+      properties:
+        media:
+          $ref: '#/components/schemas/Media'
+
+    Call:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 通话ID
+          example: "507f1f77bcf86cd799439025"
+        caller_id:
+          type: string
+          description: 主叫用户ID
+          example: "507f1f77bcf86cd799439011"
+        callee_id:
+          type: string
+          description: 被叫用户ID
+          example: "507f1f77bcf86cd799439012"
+        type:
+          type: string
+          enum: [audio, video]
+          description: 通话类型
+          example: "video"
+        status:
+          type: string
+          enum: [ringing, active, ended, rejected]
+          description: 通话状态
+          example: "ringing"
+        started_at:
+          type: integer
+          format: int64
+          description: 开始时间 (Unix时间戳)
+          example: 1234567890
+        ended_at:
+          type: integer
+          format: int64
+          description: 结束时间 (Unix时间戳，0表示未结束)
+          example: 0
+        duration:
+          type: integer
+          format: int64
+          description: 通话时长（秒）
+          example: 0
+
+    CallResponse:
+      type: object
+      properties:
+        call:
+          $ref: '#/components/schemas/Call'
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 通知ID
+          example: "507f1f77bcf86cd799439030"
+        user_id:
+          type: string
+          description: 用户ID
+          example: "507f1f77bcf86cd799439011"
+        type:
+          type: string
+          description: 通知类型
+          example: "friend_request"
+        title:
+          type: string
+          description: 通知标题
+          example: "New Friend Request"
+        body:
+          type: string
+          description: 通知内容
+          example: "John wants to be your friend"
+        data:
+          type: string
+          description: 附加数据（JSON字符串）
+          example: "{\"request_id\":\"507f1f77bcf86cd799439012\"}"
+        read:
+          type: boolean
+          description: 是否已读
+          example: false
+        created_at:
+          type: integer
+          format: int64
+          description: 创建时间 (Unix时间戳)
+          example: 1234567890
+
+    GetNotificationsResponse:
+      type: object
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        total:
+          type: integer
+          description: 总数量
+          example: 25
+
+    UnreadCountResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: 未读通知数量
+          example: 5
+
+    EmptyResponse:
+      type: object
+      properties: {}
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: 错误信息
+          example: "invalid request"
+
+  responses:
+    BadRequest:
+      description: 请求参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: 未授权（缺少或无效的token）
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: 服务器内部错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
