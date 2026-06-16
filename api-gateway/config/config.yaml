@@ -1,0 +1,15 @@
+server:
+  port: "8080"
+
+jwt:
+  secret: "your-secret-key-change-in-production"
+  expiration: 24
+
+services:
+  user: "localhost:50051"
+  friend: "localhost:50052"
+  chat: "localhost:50053"
+  message: "localhost:50054"
+  media: "localhost:50056"
+  call: "localhost:50058"
+  notification: "localhost:50057"

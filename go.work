@@ -10,4 +10,5 @@ use (
 	./media-service
 	./notification-service
 	./call-service
+	./api-gateway
 )
