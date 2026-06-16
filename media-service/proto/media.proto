@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package media;
+
+option go_package = "github.com/yourusername/chatserver/media-service/proto";
+
+service MediaService {
+  rpc Upload(UploadRequest) returns (MediaResponse);
+  rpc GetMedia(GetMediaRequest) returns (MediaResponse);
+  rpc DeleteMedia(DeleteMediaRequest) returns (EmptyResponse);
+}
+
+message UploadRequest {
+  string user_id = 1;
+  string filename = 2;
+  string content_type = 3;
+  bytes data = 4;
+}
+
+message GetMediaRequest {
+  string media_id = 1;
+}
+
+message DeleteMediaRequest {
+  string media_id = 1;
+  string user_id = 2;
+}
+
+message MediaResponse {
+  Media media = 1;
+}
+
+message Media {
+  string id = 1;
+  string user_id = 2;
+  string filename = 3;
+  string content_type = 4;
+  string url = 5;
+  int64 size = 6;
+  int64 created_at = 7;
+}
+
+message EmptyResponse {}

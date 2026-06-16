@@ -1,0 +1,14 @@
+server:
+  port: 50056
+  host: "0.0.0.0"
+
+database:
+  uri: "mongodb://admin:password@localhost:27017"
+  database: "chatserver"
+
+minio:
+  endpoint: "localhost:9000"
+  access_key: "minioadmin"
+  secret_key: "minioadmin"
+  bucket_name: "media"
+  use_ssl: false

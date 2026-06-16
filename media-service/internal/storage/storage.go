@@ -1,0 +1,13 @@
+package storage
+
+import (
+	"context"
+	"io"
+)
+
+type Storage interface {
+	Upload(ctx context.Context, key string, reader io.Reader, contentType string) (string, error)
+	Download(ctx context.Context, key string) (io.ReadCloser, error)
+	Delete(ctx context.Context, key string) error
+	GetURL(key string) string
+}
