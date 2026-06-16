@@ -4,4 +4,5 @@ use (
 	./shared
 	./user-service
 	./friend-service
+	./chat-service
 )
