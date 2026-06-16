@@ -8,4 +8,5 @@ use (
 	./message-service
 	./offline-service
 	./media-service
+	./notification-service
 )
